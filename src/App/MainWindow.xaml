@@ -1,0 +1,93 @@
+<Window x:Class="S3Drive.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="S3 Drive" Width="760" Height="480" MinWidth="620" MinHeight="320"
+        Icon="/app.ico" WindowStartupLocation="CenterScreen">
+  <Grid Margin="20">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition/>
+    </Grid.RowDefinitions>
+
+    <DockPanel Margin="0,0,0,16">
+      <Button x:Name="AddButton" DockPanel.Dock="Right" Content="Add drive" Click="Add_Click"
+              Style="{DynamicResource AccentButtonStyle}"/>
+      <CheckBox x:Name="AdvancedBox" DockPanel.Dock="Right" Content="Advanced info" Margin="0,0,16,0" VerticalAlignment="Center"
+                ToolTip="Show speeds and the files being transferred" Checked="Advanced_Changed" Unchecked="Advanced_Changed"/>
+      <TextBlock Text="Drives" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center"/>
+    </DockPanel>
+
+    <Border x:Name="Banner" Grid.Row="1" Visibility="Collapsed" Margin="0,0,0,12" Padding="14,10"
+            CornerRadius="6" BorderThickness="1" BorderBrush="DarkOrange" Background="#22FF8C00">
+      <DockPanel>
+        <Button x:Name="BannerButton" DockPanel.Dock="Right" Margin="12,0,0,0" Click="Banner_Click"/>
+        <TextBlock x:Name="BannerText" TextWrapping="Wrap" VerticalAlignment="Center"/>
+      </DockPanel>
+    </Border>
+
+    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+      <ItemsControl x:Name="List" Focusable="False">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Margin="0,0,0,8" Padding="14,12" CornerRadius="6" BorderThickness="1"
+                    BorderBrush="#40808080" Background="#10808080">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="52"/>
+                  <ColumnDefinition/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Letter}" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Text="{Binding Location}" Opacity="0.7" TextTrimming="CharacterEllipsis" ToolTip="{Binding Location}"/>
+                  <DockPanel Margin="0,4,0,0">
+                    <Ellipse Width="9" Height="9" Fill="{Binding StateBrush}" Margin="0,5,7,0" VerticalAlignment="Top"/>
+                    <TextBlock Text="{Binding StateText}" TextWrapping="Wrap"/>
+                  </DockPanel>
+                  <StackPanel Visibility="{Binding AdvancedVisibility}" Margin="16,4,0,0">
+                    <TextBlock Text="{Binding SpeedText}" FontWeight="SemiBold"/>
+                    <ItemsControl ItemsSource="{Binding Transfers}" Focusable="False">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <StackPanel Margin="0,6,0,0">
+                            <DockPanel>
+                              <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" Opacity="0.7" Margin="12,0,0,0"/>
+                              <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                            </DockPanel>
+                            <ProgressBar Value="{Binding Percent, Mode=OneWay}" Maximum="100" Margin="0,3,0,0" Visibility="{Binding BarVisibility}"/>
+                          </StackPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding MoreText}" Visibility="{Binding MoreVisibility}" Opacity="0.7" Margin="0,4,0,0"/>
+                  </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                  <Button Content="Open" Click="Open_Click" IsEnabled="{Binding IsMounted}" Margin="0,0,6,0"/>
+                  <Button Content="{Binding ToggleText}" Click="Toggle_Click" IsEnabled="{Binding CanToggle}" MinWidth="82" Margin="0,0,6,0"/>
+                  <Button Content="⋯" Click="More_Click" Visibility="{Binding EditVisibility}"
+                          AutomationProperties.Name="More actions" ToolTip="More actions">
+                    <Button.ContextMenu>
+                      <ContextMenu>
+                        <MenuItem Header="Edit…" Click="Edit_Click"/>
+                        <MenuItem Header="History…" Click="History_Click"/>
+                        <MenuItem Header="View log" Click="Log_Click"/>
+                        <Separator/>
+                        <MenuItem Header="Remove…" Click="Remove_Click"/>
+                      </ContextMenu>
+                    </Button.ContextMenu>
+                  </Button>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+    <TextBlock x:Name="EmptyText" Grid.Row="2" Visibility="Collapsed" Opacity="0.7" TextAlignment="Center"
+               HorizontalAlignment="Center" VerticalAlignment="Center"
+               Text="No drives yet. Choose Add drive to connect a bucket."/>
+  </Grid>
+</Window>
